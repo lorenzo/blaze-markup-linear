@@ -5,10 +5,10 @@ module Main (main) where
 
 import Data.String (fromString)
 import Data.Text (Text)
-import qualified Data.Text as T
+import Data.Text qualified as T
 import Data.Text.Builder.Linear.Buffer (runBuffer, (|>))
 import Data.Text.Encoding (encodeUtf8)
-import qualified Data.Text.Lazy as TL
+import Data.Text.Lazy qualified as TL
 import Test.QuickCheck
 import Test.Tasty
 import Test.Tasty.HUnit
@@ -18,8 +18,8 @@ import Test.Tasty.QuickCheck (
  )
 import Text.Blaze.Internal
 import Text.Blaze.Renderer.Linear
-import qualified Text.Blaze.Renderer.Text as Blaze
-import qualified Text.Blaze.Renderer.Utf8 as Utf8
+import Text.Blaze.Renderer.Text qualified as Blaze
+import Text.Blaze.Renderer.Utf8 qualified as Utf8
 
 
 -- | Markup with a Show instance, for counterexamples.

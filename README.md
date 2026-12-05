@@ -10,7 +10,7 @@ document into one growing buffer using
 import Data.ByteString (ByteString)
 import Data.Text (Text)
 import Text.Blaze.Html5 (Html)
-import qualified Text.Blaze.Html5 as H
+import Text.Blaze.Html5 qualified as H
 import Text.Blaze.Renderer.Linear (renderMarkup, renderMarkupBS)
 
 page :: Html

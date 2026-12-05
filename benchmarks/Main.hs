@@ -4,16 +4,16 @@
 module Main (main) where
 
 import Control.Monad (forM_)
-import qualified Data.ByteString.Lazy as BL
-import qualified Data.Text as T
-import qualified Data.Text.Lazy as TL
+import Data.ByteString.Lazy qualified as BL
+import Data.Text qualified as T
+import Data.Text.Lazy qualified as TL
 import Test.Tasty.Bench
 import Text.Blaze.Html5 (Html, toHtml, toValue, (!))
-import qualified Text.Blaze.Html5 as H
-import qualified Text.Blaze.Html5.Attributes as A
+import Text.Blaze.Html5 qualified as H
+import Text.Blaze.Html5.Attributes qualified as A
 import Text.Blaze.Renderer.Linear (renderMarkup, renderMarkupBS)
-import qualified Text.Blaze.Renderer.Text as BlazeText
-import qualified Text.Blaze.Renderer.Utf8 as BlazeUtf8
+import Text.Blaze.Renderer.Text qualified as BlazeText
+import Text.Blaze.Renderer.Utf8 qualified as BlazeUtf8
 
 
 main :: IO ()

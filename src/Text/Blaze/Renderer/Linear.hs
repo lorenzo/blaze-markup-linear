@@ -21,7 +21,7 @@
 -- blaze-html's @Html@ is a synonym for 'Markup', so these functions render
 -- HTML directly:
 --
--- > import qualified Text.Blaze.Html5 as H
+-- > import Text.Blaze.Html5 qualified as H
 -- > import Text.Blaze.Renderer.Linear (renderMarkup)
 -- >
 -- > page :: Text
@@ -32,10 +32,10 @@ module Text.Blaze.Renderer.Linear (
     renderMarkupInto,
 ) where
 
-import qualified Data.ByteString as B
+import Data.ByteString qualified as B
 import Data.List (isInfixOf)
 import Data.Text (Text)
-import qualified Data.Text as T
+import Data.Text qualified as T
 import Data.Text.Builder.Linear.Buffer (
     Buffer,
     runBuffer,

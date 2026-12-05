@@ -25,7 +25,8 @@ extra-doc-files:
 tested-with:     GHC ==9.12.4 || ==9.14.1
 
 common warnings
-  ghc-options: -Wall -Wcompat
+  ghc-options:        -Wall -Wcompat
+  default-extensions: ImportQualifiedPost
 
 library
   import:           warnings
