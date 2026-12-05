@@ -20,3 +20,11 @@ jobs:
       - run: cabal build all --enable-tests --enable-benchmarks
       - run: cabal test all
       - run: cabal check
+  format:
+    name: fourmolu
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: haskell-actions/run-fourmolu@v11
+        with:
+          version: "0.19.0.1"
