@@ -1,8 +1,10 @@
 {-# LANGUAGE LinearTypes #-}
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE ScopedTypeVariables #-}
 
 module Main (main) where
 
+import Control.Exception (SomeException, evaluate, try)
 import Data.String (fromString)
 import Data.Text (Text)
 import Data.Text qualified as T
@@ -70,6 +72,13 @@ main =
             , testCase "external content containing </ is dropped" $
                 renderMarkup (p (Content (External (String "x</script>")) ()))
                     @?= "<p></p>"
+            , testCase "invalid UTF-8 in a ByteString throws, as in the Text renderer" $ do
+                let m = p (unsafeByteString "ok \xff\xfe")
+                linear <- try (evaluate (renderMarkup m))
+                blaze <- try (evaluate (reference m))
+                case (linear, blaze) of
+                    (Left (_ :: SomeException), Left (_ :: SomeException)) -> pure ()
+                    _ -> assertFailure "expected both renderers to throw"
             , testCase "long text runs" $ do
                 let long = T.replicate 50000 "plain text "
                     m = p (text long) >> p (text (long <> "<" <> long))

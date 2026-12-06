@@ -1,5 +1,6 @@
 {-# LANGUAGE LinearTypes #-}
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE ScopedTypeVariables #-}
 
 -- |
 -- Module      : Text.Blaze.Renderer.Linear
@@ -32,10 +33,14 @@ module Text.Blaze.Renderer.Linear (
     renderMarkupInto,
 ) where
 
+import Control.Monad.ST (ST)
+import Control.Monad.ST.Unsafe (unsafeIOToST, unsafeSTToIO)
 import Data.ByteString qualified as B
+import Data.ByteString.Unsafe qualified as BU
 import Data.List (isInfixOf)
 import Data.Text (Text)
 import Data.Text qualified as T
+import Data.Text.Array qualified as A
 import Data.Text.Builder.Linear.Buffer (
     Buffer,
     runBuffer,
@@ -43,7 +48,9 @@ import Data.Text.Builder.Linear.Buffer (
     (|>),
     (|>.),
  )
+import Data.Text.Builder.Linear.Core (appendExact)
 import Data.Text.Encoding (decodeUtf8)
+import Foreign.Ptr (castPtr)
 import Text.Blaze.Internal
 
 
@@ -106,18 +113,18 @@ closeTag tag b = choice tag (b |> "</") |>. '>'
 -- | Write a 'ChoiceString', escaping it unless it is static or pre-escaped.
 choice :: ChoiceString -> Buffer %1 -> Buffer
 choice (Static s) b = b |> getText s
-choice (String s) b = escape (T.pack s) b
+choice (String s) b = escapeString s b
 choice (Text s) b = escape s b
-choice (ByteString s) b = b |> decodeUtf8 s
+choice (ByteString s) b = utf8 s b
 choice (PreEscaped x) b = case x of
-    String s -> b |> T.pack s
+    String s -> chars s b
     Text s -> b |> s
     s -> choice s b
 choice (External x) b = case x of
     -- Drop external data containing "</", as the other renderers do.
-    String s -> if "</" `isInfixOf` s then b else b |> T.pack s
+    String s -> if "</" `isInfixOf` s then b else chars s b
     Text s -> if "</" `T.isInfixOf` s then b else b |> s
-    ByteString s -> if "</" `B.isInfixOf` s then b else b |> decodeUtf8 s
+    ByteString s -> if "</" `B.isInfixOf` s then b else utf8 s b
     s -> choice s b
 choice (AppendChoiceString x y) b = choice y (choice x b)
 choice EmptyChoiceString b = b
@@ -130,6 +137,39 @@ escape t b = case T.break needsEscaping t of
     (plain, rest) -> case T.uncons rest of
         Nothing -> b |> plain
         Just (c, rest') -> escape rest' (b |> plain |> entity c)
+
+
+-- | 'escape' for a 'String', one character at a time, without packing it.
+escapeString :: String -> Buffer %1 -> Buffer
+escapeString [] b = b
+escapeString (c : cs) b =
+    escapeString cs (if needsEscaping c then b |> entity c else b |>. c)
+
+
+chars :: String -> Buffer %1 -> Buffer
+chars [] b = b
+chars (c : cs) b = chars cs (b |>. c)
+
+
+-- | Copy UTF-8 bytes into the buffer as they are. Templating libraries such as
+-- Hamlet keep the static parts of a template as 'ByteString's, so this is a
+-- hot path. Invalid UTF-8 goes through 'decodeUtf8', which throws, as the Text
+-- renderer does.
+utf8 :: B.ByteString -> Buffer %1 -> Buffer
+utf8 bs b
+    | B.isValidUtf8 bs = appendExact len copy b
+    | otherwise = b |> decodeUtf8 bs
+  where
+    len = B.length bs
+    copy :: A.MArray s -> Int -> ST s ()
+    copy dst off =
+        unsafeIOToST
+            ( BU.unsafeUseAsCString
+                bs
+                ( \p ->
+                    unsafeSTToIO (A.copyFromPointer dst off (castPtr p) len)
+                )
+            )
 
 
 needsEscaping :: Char -> Bool

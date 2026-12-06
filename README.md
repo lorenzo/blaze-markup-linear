@@ -52,18 +52,19 @@ compare like with like: strict `Text` against blaze's Text renderer plus
 
 | document | blaze Text → strict | **linear `Text`** | blaze Utf8 → strict | **linear `ByteString`** |
 |---|---:|---:|---:|---:|
-| 1000 × 10 table | 2.46 ms | **0.49 ms** (0.20×) | 1.07 ms | **0.47 ms** (0.44×) |
-| article, a node per word | 8.35 ms | **0.99 ms** (0.12×) | 1.80 ms | **0.99 ms** (0.55×) |
-| 5000 short paragraphs | 4.64 ms | **0.72 ms** (0.15×) | 1.13 ms | **0.69 ms** (0.61×) |
-| text full of `<>&"'` | 9.01 ms | **1.38 ms** (0.15×) | 1.36 ms | 1.49 ms (1.10×) |
-| 2000 elements × 5 attributes | 3.08 ms | **0.54 ms** (0.17×) | 0.87 ms | **0.53 ms** (0.62×) |
-| 500 nested elements | 110 µs | **32 µs** (0.29×) | 66 µs | **30 µs** (0.45×) |
+| 1000 × 10 table | 2.11 ms | **0.28 ms** (0.13×) | 0.86 ms | **0.28 ms** (0.33×) |
+| article, a node per word | 6.36 ms | **0.64 ms** (0.10×) | 1.33 ms | **0.63 ms** (0.47×) |
+| 5000 short paragraphs | 3.88 ms | **0.43 ms** (0.11×) | 0.89 ms | **0.44 ms** (0.50×) |
+| text full of `<>&"'` | 7.43 ms | **0.72 ms** (0.10×) | 1.01 ms | **0.70 ms** (0.69×) |
+| 2000 elements × 5 attributes | 2.67 ms | **0.29 ms** (0.11×) | 0.78 ms | **0.30 ms** (0.39×) |
+| 500 nested elements | 95 µs | **15 µs** (0.16×) | 49 µs | **16 µs** (0.33×) |
+| 1000-row table, Hamlet-style static chunks | 1.44 ms | **0.13 ms** (0.09×) | 0.17 ms | **0.14 ms** (0.82×) |
 
-It also allocates far less: 1.2 MB instead of 43 MB (Text) or 7.9 MB (Utf8)
+It also allocates far less: 0.8 MB instead of 43 MB (Text) or 7.9 MB (Utf8)
 for the article.
 
-Text that needs escaping every few characters is the one case where it only
-matches the Utf8 renderer: every escaped character costs a few small appends.
+Templates compiled by Hamlet are mostly static markup, which every renderer
+copies as is, so the gain there is smaller.
 
 ## Requirements
 

@@ -11,6 +11,7 @@ import Test.Tasty.Bench
 import Text.Blaze.Html5 (Html, toHtml, toValue, (!))
 import Text.Blaze.Html5 qualified as H
 import Text.Blaze.Html5.Attributes qualified as A
+import Text.Blaze.Internal (unsafeByteString)
 import Text.Blaze.Renderer.Linear (renderMarkup, renderMarkupBS)
 import Text.Blaze.Renderer.Text qualified as BlazeText
 import Text.Blaze.Renderer.Utf8 qualified as BlazeUtf8
@@ -46,6 +47,7 @@ documents =
     , ("escaping", escaping)
     , ("manyAttributes", manyAttributes)
     , ("deepTree", deepTree)
+    , ("templated", templated)
     ]
 
 
@@ -96,3 +98,21 @@ manyAttributes = H.div $ forM_ [1 .. 2000 :: Int] $ \i ->
 -- | Elements nested 500 deep.
 deepTree :: Html
 deepTree = foldr (\i h -> H.div ! A.id (toValue i) $ h) "bottom" [1 .. 500 :: Int]
+
+
+-- | A 1000-row table built the way Hamlet compiles a template: the static
+-- markup between interpolations is a pre-encoded UTF-8 'ByteString'.
+templated :: Html
+templated = do
+    unsafeByteString "<table class=\"table table-striped\"><thead><tr><th>ID</th><th>Name</th><th>Email</th></tr></thead><tbody>"
+    forM_ [1 .. 1000 :: Int] $ \i -> do
+        unsafeByteString "<tr><td>"
+        toHtml i
+        unsafeByteString "</td><td><a href=\"/customers/"
+        toHtml i
+        unsafeByteString "\">"
+        toHtml (T.pack ("Customer " ++ show i))
+        unsafeByteString "</a></td><td>"
+        toHtml (T.pack ("user" ++ show i ++ "@example.com"))
+        unsafeByteString "</td></tr>"
+    unsafeByteString "</tbody></table>"
